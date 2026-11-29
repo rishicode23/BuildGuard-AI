@@ -1,0 +1,32 @@
+[
+  {
+    "code": "IS 456:2000",
+    "clause": "Cl. 35.3.2",
+    "topic": "Crack width limits",
+    "text": "For members subject to normal exposure, the surface crack width should not exceed 0.3 mm. For moderate/severe exposure conditions, this limit is reduced to 0.2 mm."
+  },
+  {
+    "code": "IS 456:2000",
+    "clause": "Cl. 26.4.1",
+    "topic": "Rebar cover and corrosion",
+    "text": "Nominal concrete cover to reinforcement must be maintained per exposure condition; exposed or corroding rebar indicates loss of cover and requires immediate structural assessment."
+  },
+  {
+    "code": "IS 13920:2016",
+    "clause": "Cl. 7.1",
+    "topic": "Ductile detailing / shear cracks",
+    "text": "Diagonal shear cracking in columns or beam-column joints under seismic or service loads is a critical indicator requiring urgent structural evaluation."
+  },
+  {
+    "code": "NBC 2016",
+    "clause": "Part 7, Sec 5",
+    "topic": "Unauthorized rooftop/structural additions",
+    "text": "Any additional load-bearing structure (rooftop rooms, cantilever extensions) not present in the sanctioned building plan constitutes a compliance violation and must be flagged for load-capacity review."
+  },
+  {
+    "code": "NBC 2016",
+    "clause": "Part 4, Sec 3",
+    "topic": "Fire egress blockage",
+    "text": "Obstruction of designated fire escape routes, staircases, or refuge areas by unauthorized construction is a life-safety violation requiring immediate remediation."
+  }
+]

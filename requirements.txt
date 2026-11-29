@@ -1,0 +1,22 @@
+# --- Core CV / ML (all free & open-source) ---
+ultralytics==8.3.0        # YOLOv8/v11 - object detection & segmentation
+opencv-python==4.10.0.84  # image processing, measurement, skeletonization
+numpy==1.26.4
+scikit-image==0.24.0      # skeletonize() for medial-axis crack width measurement
+Pillow==10.4.0
+
+# --- Free/local LLM + RAG stack (no paid API keys needed) ---
+langchain==0.3.7
+langchain-community==0.3.5
+faiss-cpu==1.9.0          # open-source vector store
+sentence-transformers==3.2.1   # free embeddings (all-MiniLM-L6-v2)
+ollama==0.3.3              # python client for locally-running free LLMs (Llama3, Mistral)
+
+# --- Backend / API ---
+fastapi==0.115.4
+uvicorn==0.32.0
+python-multipart==0.0.12
+pydantic==2.9.2
+
+# --- Metadata / EXIF ---
+exifread==3.0.0

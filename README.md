@@ -1,100 +1,80 @@
-# BuildGuard AI 🏗️
+# BuildGuard AI — MVP (Free/Open-Source Stack)
 
-### AI-Powered Building Inspection and Structural Defect Monitoring
+Working end-to-end pipeline: **YOLO detection → OpenCV measurement → free local LLM (RAG) compliance audit**, exposed via FastAPI. No paid API keys required anywhere.
 
-BuildGuard AI is an intelligent building inspection system that uses computer vision and AI to detect structural defects, measure their dimensions, and assist with compliance checks against relevant Indian building standards.
-
-The project combines YOLOv8, OpenCV, FAISS, and locally running LLMs to create an automated inspection workflow without requiring paid API keys.
-
-## Key Features
-
-- **Defect Detection:** Identifies cracks, concrete spalling and exposed reinforcement using YOLOv8 segmentation.
-- **Defect Measurement:** Uses OpenCV and scikit-image to estimate crack width and damaged area.
-- **Image Calibration:** Supports GSD-based real-world dimension estimation.
-- **Compliance Assistance:** Uses FAISS and Ollama to retrieve relevant building code references and generate inspection notes.
-- **Local AI Processing:** Supports Llama 3 and Mistral without paid AI APIs.
-
-## System Pipeline
-
+## Pipeline
 ```
-Image / Video Upload
-        |
-        v
-YOLOv8 Segmentation
-        |
-        v
-OpenCV + scikit-image
-(Defect Measurement)
-        |
-        v
-FAISS + Local LLM
-(Compliance Analysis)
-        |
-        v
-FastAPI
-        |
-        v
-JSON Inspection Report
+image/video upload
+      │
+      ▼
+detector.py        YOLOv8-Seg (Ultralytics) → crack/spalling/rebar masks
+      │
+      ▼
+measurement.py      OpenCV + skimage → GSD calibration, skeleton width, area (mm/cm/m²)
+      │
+      ▼
+rag_compliance.py   FAISS + free local LLM (Ollama: Llama-3 / Mistral) → IS 456 audit note
+      │
+      ▼
+main.py (FastAPI)   /inspect endpoint → JSON report
 ```
 
-## Tech Stack
+## 1. Setup
 
-| Component        | Technology                 |
-| ---------------- | -------------------------- |
-| Detection        | YOLOv8 Segmentation        |
-| Image Processing | OpenCV                     |
-| Measurement      | scikit-image               |
-| LLM              | Ollama (Llama 3 / Mistral) |
-| Retrieval        | FAISS                      |
-| Backend          | FastAPI                    |
-| Language         | Python                     |
+```bash
+pip install -r requirements.txt --break-system-packages   # or use a venv
 
-## Installation
-
-Clone the repository:
-
-```
-git clone https://github.com/rishicode23/BuildGuard-AI.git
-cd BuildGuard-AI
+# Free local LLM (no API key, runs on your machine):
+# 1. Install Ollama: https://ollama.com/download
+# 2. ollama pull llama3        # or: ollama pull mistral
+# 3. ollama serve
 ```
 
-Install dependencies:
+## 2. Get free defect-detection training data (to fine-tune YOLO)
 
-```
-pip install -r requirements.txt
-```
+The stock YOLO checkpoint (`yolov8n-seg.pt`) only fires as a placeholder so the
+pipeline runs. For real crack/spalling detection, fine-tune on one of these
+**free, public** datasets:
 
-Install Ollama from [https://ollama.com/download](https://ollama.com/download) and pull a model:
+| Dataset | Content | Link type |
+|---|---|---|
+| SDNET2018 | 56,000+ labeled concrete crack images | Utah State Univ, open download |
+| METU Crack Dataset | 40,000 crack / no-crack patches | Open, widely mirrored |
+| CODEBRIM | Multi-defect: crack, spall, corrosion, efflorescence | Open, research dataset |
+| Roboflow Universe | Search "concrete crack detection" / "structural defects" — pre-labeled in YOLO format, free tier | Roboflow Universe |
 
+Fine-tune with Ultralytics:
+```bash
+yolo segment train data=your_dataset.yaml model=yolov8n-seg.pt epochs=100 imgsz=640
 ```
-ollama pull llama3
-```
+Save the resulting `best.pt` as `weights/buildguard_yolo_seg.pt`.
 
-Start the application:
-
-```
+## 3. Run the API
+```bash
 uvicorn main:app --reload --port 8000
 ```
 
-## Current Limitations
+## 4. Test it
+```bash
+curl -X POST "http://localhost:8000/inspect" \
+     -F "file=@sample_crack.jpg" \
+     -F "altitude_m=15" -F "focal_length_mm=8.8" \
+     -F "sensor_width_mm=13.2"
+```
+For handheld phone photos (no drone altitude), skip `altitude_m` and pass
+`known_reference_mm_per_pixel` calibrated from a reference marker in-frame instead.
 
-- The default YOLO checkpoint is not fine-tuned for structural defect detection. Custom training is required for meaningful defect recognition.
-- Public datasets such as SDNET2018, METU Crack Dataset, CODEBRIM and Roboflow Universe can be explored for model training.
-- The compliance knowledge base currently contains only five illustrative clauses.
-- 3D reconstruction, thermal fusion and moisture analysis are not implemented.
-- Historical crack progression tracking and predictive maintenance are planned.
-- Blockchain-based records and dashboards are outside the current MVP.
+## What's included vs. what's a stub (be transparent for your project report)
+- ✅ Real, runnable YOLO segmentation pipeline (swap in fine-tuned weights)
+- ✅ Real OpenCV/skimage measurement math (GSD, skeletonization, IS 456 check)
+- ✅ Real RAG: FAISS + free local LLM, sample IS 456/13920/NBC clauses included
+- ⚠️ `sample_code_clauses.json` has only 5 illustrative clauses — expand with
+  the full IS 456 / IS 13920 / NBC 2016 text (public documents) for production
+- ⚠️ 3D Gaussian Splat / photogrammetry (COLMAP/OpenSfM), thermal fusion,
+  blockchain audit vault, and dashboards from the full pitch are **not** in
+  this MVP — this covers the core CV+measurement+compliance loop only
 
-AI-generated compliance notes are intended as inspection assistance, not certified structural safety assessments.
-
-## Future Scope
-
-- 3D building reconstruction using COLMAP or OpenSfM.
-- Temporal crack monitoring and progression analysis.
-- Digital twin integration using PostGIS.
-- Predictive maintenance and defect severity tracking.
-- Automated repair cost estimation using CPWD Schedule of Rates.
-
----
-
-**BuildGuard AI | Making building inspections smarter through AI.**
+## Extending next
+- Swap FAISS for PostGIS-backed spatial defect store (Digital Twin hierarchy)
+- Add a `progression.py` for temporal crack-growth tracking (Stage: predictive time-to-criticality)
+- Add CPWD Schedule-of-Rates lookup table → auto BOQ costing
